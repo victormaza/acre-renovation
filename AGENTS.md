@@ -59,7 +59,7 @@ mémoire technique du projet — le tenir à jour à chaque évolution.
 - [ ] Renseigner `nav_label` sur chaque expertise — sans lui le menu reprend le titre complet, trop long
 - [x] Expertise **Extension & surélévation** écrite par `scripts/maj-extension-surelevation.mjs`, créée le 6 octobre 2026 (id `asUM_REAACkAXndS`, UID `extension-surelevation`), publiée avec ses photos ; deux réalisations rattachées (échoppe à Talence, véranda à Andernos)
 - [x] `meta_title` / `meta_description` de la rénovation globale et textes alternatifs des photos de l'extension et de ses deux réalisations : écrits en brouillon le 8 octobre 2026 par la Migration API
-- [ ] **Publier la Migration Release** du 8 octobre (rénovation globale, extension, réalisations Talence et Andernos)
+- [ ] **Publier la Migration Release** du 8 octobre (rénovation globale, extension, réalisations Talence et Andernos) — elle porte aussi, depuis le 12 octobre, l'accueil avec `rating_count` passé de 8 à 10
 - [ ] Données structurées (entreprise + fil d'ariane) : aucune pour l'instant. **Sans adresse postale**, voir « Contraintes de contenu »
 - [x] Page listing `/realisations` — toutes les réalisations publiées, mêmes cartes que l'accueil
 - [x] **`npm run types:push`** — le single `page_realisations` et le cadrage paysage de la photo de réalisation sont en place chez Prismic
@@ -240,7 +240,9 @@ expertise, guides, annonces, données structurées.
 - **Extension et surélévation** : en maçonnerie traditionnelle ou en ossature bois,
   les deux. Fourchette de prix assumée : 1 800 à 3 500 € le m² (HT ou TTC non précisé
   par le gérant — à demander avant de l'écrire ailleurs).
-- **Avis Google** : 5/5 sur 9 avis au 6 octobre 2026 (`heroProof` de `settings.ts`).
+- **Avis Google** : 5/5 sur 10 avis au 12 octobre 2026 (`heroProof` de `settings.ts`
+  et champ `rating_count` de la slice `avis` de l'accueil — les deux sont à tenir
+  d'accord).
 
 ## SEO — volumes de recherche et choix de pages
 
