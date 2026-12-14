@@ -29,3 +29,6 @@ pnpm-debug.log*
 
 # archives de design (le handoff décompressé suffit)
 *.zip
+
+# copié depuis node_modules par scripts/copy-tarteaucitron.mjs
+public/tarteaucitron/

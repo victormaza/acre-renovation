@@ -102,5 +102,8 @@ export const footer = {
 	legal: [
 		{ label: 'Mentions légales', href: '#' },
 		{ label: 'Politique de confidentialité', href: '#' },
+		// Rouvre le panneau du bandeau cookies (ancre gérée par tarteaucitron) :
+		// retirer son consentement doit rester aussi simple que le donner.
+		{ label: 'Gestion des cookies', href: '#tarteaucitron' },
 	],
 };
