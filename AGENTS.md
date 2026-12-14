@@ -196,8 +196,8 @@ Il n'y a **pas** de section témoignages dans le design livré, contrairement à
   numéro restant lisible par les lecteurs d'écran. ⚠️ Le menu s'allonge à chaque
   expertise publiée : revérifier le débordement vers 960 px quand le déroulant
   « Nos expertises » apparaîtra.
-- **Clics sur le téléphone suivis** : un écouteur délégué dans `Base.astro`, à la
-  suite de gtag, envoie l'événement `clic_telephone` pour tout lien `tel:` du site.
+- **Clics sur le téléphone suivis** : un écouteur délégué dans `Base.astro`, via
+  `acreTrack` (voir « Suivi des conversions »), envoie l'événement `clic_telephone` pour tout lien `tel:` du site.
   Pour le compter comme conversion, le marquer « événement clé » dans GA4 puis
   l'importer dans Google Ads — rien à faire côté code.
 - **Entonnoir du devis suivi** : `DevisForm.astro` envoie `devis_etape_1` à
@@ -216,6 +216,42 @@ Il n'y a **pas** de section témoignages dans le design livré, contrairement à
 - Ponctuation française : espaces insécables avant `? :` et entre nombre et unité. Sans ça, « Un projet en tête ? » coupait avant le point d'interrogation.
 
 ---
+
+## Suivi des conversions
+
+Mis en place en décembre 2026, avec l'agence qui gère Google Ads (Jade, Rémi
+Bailly). Trois fichiers : `src/data/suivi.ts` (identifiants), `Base.astro`
+(consentement, GTM, `window.acreTrack`) et `DevisForm.astro` (événements du
+devis).
+
+- **Bandeau cookies : tarteaucitron.js**, servi par le site. Le paquet npm est
+  copié dans `public/tarteaucitron/` par `scripts/copy-tarteaucitron.mjs`, lancé
+  en `predev` et `prebuild` ; ce dossier n'est pas versionné. Version épinglée
+  dans `package.json`. Pas d'icône flottante (elle chevaucherait la barre CTA
+  mobile) : le lien « Gestion des cookies » du pied de page (`#tarteaucitron`)
+  rouvre le panneau.
+- **Consent Mode v2** : tout est refusé par défaut, dans le premier script du
+  `<head>`. Le bandeau met à jour les quatre signaux (`analytics_storage`,
+  `ad_storage`, `ad_user_data`, `ad_personalization`) via ses services `gcm*`.
+  L'ordre des scripts compte : refus par défaut, bandeau, puis balises.
+- **GTM ou repli GA4** : si `suivi.gtmId` est rempli, GTM est chargé et porte
+  GA4 et Google Ads ; s'il est vide, l'ancienne balise GA4 directe est
+  conservée. Fusionner sans identifiant GTM ne perd donc pas la mesure.
+- **`window.acreTrack(nom, params, done)`** est le seul point d'émission des
+  événements : `dataLayer.push` avec GTM, `gtag('event')` sans. Ne pas appeler
+  `gtag` ou `dataLayer` directement ailleurs.
+- **`acreTrack.enabled`** : vrai sur `acre-renovation.fr`, ou sous l'aperçu GTM
+  (`gtm_debug` dans l'URL). Les previews et le local ne comptent rien.
+- **`devis_envoye` est la conversion** : émise seulement quand `/api/devis`
+  répond 200, avant de naviguer vers `/devis/merci`. Paramètres `type_projet`,
+  `type_bien`, `budget`, `hors_zone`, et `user_data` (email, téléphone au format
+  +33) pour les conversions avancées. `user_data` n'est jamais transmis sans GTM,
+  et dans GTM il ne doit alimenter que la balise Google Ads, jamais GA4.
+  Le chargement de `/devis/merci` reste mesuré en page vue, mais ne doit plus
+  être l'action de conversion principale dans Google Ads une fois
+  `devis_envoye` en place.
+- ⚠️ Pot de miel et délai minimal répondent aussi 200 : un robot qui exécute le
+  JS déclencherait `devis_envoye`. Même limite qu'avant avec `/devis/merci`.
 
 ## Contraintes de contenu
 

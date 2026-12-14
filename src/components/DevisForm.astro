@@ -381,7 +381,12 @@ const { privacyHref } = Astro.props;
 	// Une étape est comptée quand elle s'affiche, une seule fois par session :
 	// revenir en arrière ou recharger la page ne gonfle pas les chiffres, et
 	// l'écart entre deux étapes dit où les visiteurs abandonnent.
-	declare const gtag: ((...args: unknown[]) => void) | undefined;
+	// Défini dans Base.astro, avant tout autre script.
+	type Track = ((name: string, params?: Record<string, unknown>, done?: () => void) => void) & {
+		enabled?: boolean;
+	};
+	const track = (window as unknown as { acreTrack?: Track }).acreTrack;
+	const trackingOn = Boolean(track?.enabled);
 	const TRACKED_KEY = 'devis_etapes_vues';
 
 	// La mémoire de session peut être refusée (navigation privée, stockage
@@ -391,14 +396,12 @@ const { privacyHref } = Astro.props;
 		JSON.parse(sessionStorage.getItem(TRACKED_KEY) ?? '[]').forEach((n: number) => trackedSteps.add(n));
 	} catch {}
 
-	// Production seulement : les volumes sont trop faibles pour supporter le
-	// bruit des tests en local ou sur les previews.
-	const isProduction = window.location.hostname === 'acre-renovation.fr';
-
+	// Production seulement (voir `acreTrack.enabled`) : les volumes sont trop
+	// faibles pour supporter le bruit des tests en local ou sur les previews.
 	function trackStep(which: number) {
-		if (!isProduction || trackedSteps.has(which) || typeof gtag !== 'function') return;
+		if (!trackingOn || !track || trackedSteps.has(which)) return;
 
-		gtag('event', `devis_etape_${which}`, { etape: which });
+		track(`devis_etape_${which}`, { etape: which });
 		trackedSteps.add(which);
 		try {
 			sessionStorage.setItem(TRACKED_KEY, JSON.stringify([...trackedSteps]));
@@ -461,13 +464,28 @@ const { privacyHref } = Astro.props;
 		});
 	});
 
+	// Même règle que `isInZone()` de /api/devis.
+	function inZone(raw: string) {
+		const value = normalizeCity(raw);
+		if (/^\d{5}$/.test(value)) return inZonePostalPrefixes.some((prefix) => value.startsWith(prefix));
+		return value.length > 0 && inZoneCities.some((city) => city.includes(value) || value.includes(city));
+	}
+
 	function updateZoneNote() {
 		const value = normalizeCity(locationInput.value);
-		const isPostal = /^\d{5}$/.test(value);
-		const knownCity = value.length > 0 && inZoneCities.some((city) => city.includes(value) || value.includes(city));
-		const knownPostal = isPostal && inZonePostalPrefixes.some((prefix) => value.startsWith(prefix));
 		// Message informatif seulement : il n'empêche jamais l'envoi.
-		zoneNote.hidden = knownCity || knownPostal || !(isPostal || value.length >= 4);
+		zoneNote.hidden = inZone(value) || !(/^\d{5}$/.test(value) || value.length >= 4);
+	}
+
+	// Numéro français au format international (+33…), attendu par les
+	// conversions avancées. Rendu tel quel s'il est déjà international, omis
+	// s'il n'a pas la forme d'un numéro.
+	function toE164(raw: string) {
+		const digits = raw.replace(/[^\d+]/g, '');
+		if (/^\+\d{8,15}$/.test(digits)) return digits;
+		if (/^0033\d{9}$/.test(digits)) return '+' + digits.slice(2);
+		if (/^0\d{9}$/.test(digits)) return '+33' + digits.slice(1);
+		return undefined;
 	}
 
 	/* ---------- Étape 4 : récapitulatif et validation ---------- */
@@ -554,6 +572,32 @@ const { privacyHref } = Astro.props;
 				body: JSON.stringify(Object.fromEntries(new FormData(form))),
 			});
 			if (!response.ok) throw new Error(`Réponse ${response.status}`);
+
+			// La conversion : émise ici et nulle part ailleurs, une fois l'envoi
+			// confirmé par le serveur. Recharger /devis/merci ne recompte rien.
+			// Email et téléphone servent aux conversions avancées de Google Ads :
+			// GTM les hache avant envoi, et ils ne partent jamais vers GA4.
+			// On attend la transmission (1,5 s au plus) avant de quitter la page.
+			if (trackingOn && track) {
+				const data = new FormData(form);
+				const field = (name: string) => String(data.get(name) ?? '').trim();
+				await new Promise<void>((resolve) =>
+					track(
+						'devis_envoye',
+						{
+							type_projet: field('projectType'),
+							type_bien: field('propertyType'),
+							budget: field('budget'),
+							hors_zone: !inZone(field('location')),
+							user_data: {
+								email: field('email').toLowerCase() || undefined,
+								phone_number: toE164(field('phone')),
+							},
+						},
+						resolve,
+					),
+				);
+			}
 
 			// Page de confirmation à part plutôt qu'un écran en place : c'est son
 			// URL que Google Ads et GA suivent comme conversion. Même destination
