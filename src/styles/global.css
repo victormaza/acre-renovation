@@ -232,3 +232,65 @@ img {
 	font-weight: 600;
 	white-space: nowrap;
 }
+
+/* ============ Bandeau cookies (tarteaucitron) ============ */
+
+/*
+	Sa feuille est injectée après la nôtre : préfixe d'ID et `!important` sont
+	nécessaires pour l'emporter. « Tout accepter » et « Tout refuser » gardent
+	strictement le même style — la CNIL exige que refuser soit aussi simple et
+	aussi visible qu'accepter.
+*/
+#tarteaucitronRoot #tarteaucitronAlertBig {
+	background: var(--ink) !important;
+	color: var(--on-ink) !important;
+	font-family: inherit !important;
+	padding: 16px 20px !important;
+	box-shadow: 0 -6px 24px rgb(0 0 0 / 0.18);
+}
+
+#tarteaucitronRoot #tarteaucitronAlertBig #tarteaucitronDisclaimerAlert {
+	color: var(--on-ink) !important;
+	font: 400 15px/1.5 inherit !important;
+}
+
+#tarteaucitronRoot #tarteaucitronAlertBig #tarteaucitronPersonalize2,
+#tarteaucitronRoot #tarteaucitronAlertBig #tarteaucitronAllDenied2 {
+	background: var(--accent) !important;
+	color: var(--on-accent) !important;
+	font: 600 15px/1 inherit !important;
+	border-radius: 999px !important;
+	padding: 12px 20px !important;
+	margin: 6px 6px 0 0 !important;
+}
+
+#tarteaucitronRoot #tarteaucitronAlertBig #tarteaucitronCloseAlert {
+	background: transparent !important;
+	color: var(--on-ink) !important;
+	font: 500 15px/1 inherit !important;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* Panneau de détail : mêmes couleurs, accepter et refuser toujours à égalité. */
+#tarteaucitronRoot #tarteaucitron button.tarteaucitronAllow,
+#tarteaucitronRoot #tarteaucitron button.tarteaucitronDeny,
+#tarteaucitronRoot #tarteaucitron #tarteaucitronAllAllowed,
+#tarteaucitronRoot #tarteaucitron #tarteaucitronAllDenied {
+	background: var(--bg-alt) !important;
+	color: var(--ink) !important;
+	border-radius: 999px !important;
+	font-family: inherit !important;
+}
+
+#tarteaucitronRoot #tarteaucitron .tarteaucitronIsAllowed button.tarteaucitronAllow,
+#tarteaucitronRoot #tarteaucitron .tarteaucitronIsDenied button.tarteaucitronDeny {
+	background: var(--accent) !important;
+	color: var(--on-accent) !important;
+}
+
+/* La barre CTA collante passe sous le bandeau tant qu'il est affiché. */
+#tarteaucitronRoot {
+	position: relative;
+	z-index: 1000;
+}

@@ -134,13 +134,13 @@ const [nav, footer] = bare ? [[], null] : await Promise.all([getNav(), getFooter
 				pianoConsentMode: false,
 				piwikConsentMode: false,
 			});
-			// Un service par signal du Consent Mode v2 : le visiteur peut accepter
-			// la mesure d'audience et refuser la publicité.
+			// Les signaux du Consent Mode v2, un service chacun : le visiteur peut
+			// accepter la mesure d'audience et refuser la publicité.
+			// `gcmadsuserdata` porte à la fois ad_user_data et ad_personalization.
 			(tarteaucitron.job = tarteaucitron.job || []).push(
 				'gcmanalyticsstorage',
 				'gcmadstorage',
 				'gcmadsuserdata',
-				'gcmpersonalization',
 			);
 		</script>
 		{
