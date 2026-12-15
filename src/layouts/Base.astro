@@ -5,6 +5,8 @@ import Footer from '../components/Footer.astro';
 import StickyCta from '../components/StickyCta.astro';
 import { getNav, getFooter, devisCta, phoneCta } from '../navigation';
 import { suivi } from '../data/suivi';
+import JsonLd from '../components/JsonLd.astro';
+import { entreprise, website } from '../data/entreprise';
 
 interface Props {
 	title: string;
@@ -15,9 +17,14 @@ interface Props {
 	 * tout lien latéral y est une occasion d'abandonner en cours de route.
 	 */
 	bare?: boolean;
+	/**
+	 * Données structurées propres à la page (service, etc.), ajoutées à celles
+	 * de l'entreprise et du site, présentes partout.
+	 */
+	jsonLd?: Record<string, unknown>[];
 }
 
-const { title, description, noindex = false, bare = false } = Astro.props;
+const { title, description, noindex = false, bare = false, jsonLd = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://acre-renovation.fr');
 
 // Menu et pied de page dépendent des expertises publiées : le tunnel de devis
@@ -43,6 +50,7 @@ const [nav, footer] = bare ? [[], null] : await Promise.all([getNav(), getFooter
 		{description && <meta property="og:description" content={description} />}
 		<meta property="og:url" content={canonical} />
 		<meta name="generator" content={Astro.generator} />
+		<JsonLd data={[entreprise, website, ...jsonLd]} />
 		<!--
 			Consentement et mesure — voir « Suivi des conversions » dans AGENTS.md.
 			Ordre imposé : refus par défaut (Consent Mode v2), puis le bandeau, puis

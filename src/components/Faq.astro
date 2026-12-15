@@ -9,8 +9,25 @@ interface Props {
 	items: { question: string; answer: string }[];
 }
 
+import JsonLd from './JsonLd.astro';
+
 const { id, eyebrow, title, items } = Astro.props;
+
+// Balisage FAQPage : les mêmes questions et réponses que l'accordéon, mot pour
+// mot. Google ne l'affiche plus en résultat enrichi pour un site d'entreprise
+// (réservé aux sites officiels et de santé depuis 2023), mais il reste lu pour
+// comprendre la page, comme par les moteurs d'IA. Une seule FAQ par page.
+const faqSchema = {
+	'@type': 'FAQPage',
+	mainEntity: items.map((item) => ({
+		'@type': 'Question',
+		name: item.question,
+		acceptedAnswer: { '@type': 'Answer', text: item.answer },
+	})),
+};
 ---
+
+<JsonLd data={faqSchema} />
 
 <section class="section" id={id}>
 	<div class="container container--narrow">

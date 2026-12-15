@@ -60,7 +60,7 @@ mémoire technique du projet — le tenir à jour à chaque évolution.
 - [x] Expertise **Extension & surélévation** écrite par `scripts/maj-extension-surelevation.mjs`, créée le 6 octobre 2026 (id `asUM_REAACkAXndS`, UID `extension-surelevation`), publiée avec ses photos ; deux réalisations rattachées (échoppe à Talence, véranda à Andernos)
 - [x] `meta_title` / `meta_description` de la rénovation globale et textes alternatifs des photos de l'extension et de ses deux réalisations : écrits en brouillon le 8 octobre 2026 par la Migration API
 - [ ] **Publier la Migration Release** du 8 octobre (rénovation globale, extension, réalisations Talence et Andernos) — elle porte aussi, depuis le 12 octobre, l'accueil avec `rating_count` passé de 8 à 10
-- [ ] Données structurées (entreprise + fil d'ariane) : aucune pour l'instant. **Sans adresse postale**, voir « Contraintes de contenu »
+- [x] Données structurées : entreprise et site sur toutes les pages, fil d'ariane, service sur les pages expertise, FAQ — **sans adresse postale**, voir « Données structurées »
 - [x] Page listing `/realisations` — toutes les réalisations publiées, mêmes cartes que l'accueil
 - [x] **`npm run types:push`** — le single `page_realisations` et le cadrage paysage de la photo de réalisation sont en place chez Prismic
 - [ ] Recadrer les photos des réalisations déjà saisies : leur recadrage enregistré est encore le portrait, rogné haut et bas à l'affichage
@@ -252,6 +252,35 @@ devis).
   `devis_envoye` en place.
 - ⚠️ Pot de miel et délai minimal répondent aussi 200 : un robot qui exécute le
   JS déclencherait `devis_envoye`. Même limite qu'avant avec `/devis/merci`.
+
+## Données structurées
+
+Ajoutées en décembre 2026, en JSON-LD. Tout passe par `src/components/JsonLd.astro`,
+qui ajoute le `@context` et échappe `<` (un texte Prismic contenant `</script>`
+casserait sinon la page).
+
+| Balisage | Où | Source |
+|---|---|---|
+| `GeneralContractor` + `WebSite` | Toutes les pages, via `Base.astro` | `src/data/entreprise.ts` |
+| `BreadcrumbList` | Toute page qui pose `Breadcrumb.astro` | Les mêmes `items` que le fil affiché |
+| `Service` | `/expertises/:uid` | Titre et `meta_description` du document |
+| `FAQPage` | Toute page qui affiche `Faq.astro` | Les mêmes questions et réponses, mot pour mot |
+
+- **Une seule entité, référencée par `@id`** (`https://acre-renovation.fr/#entreprise`).
+  Le service et le site y renvoient au lieu de la redécrire : c'est ce qui relie
+  toutes les pages à la même entreprise pour Google et les moteurs d'IA.
+- **Pas d'adresse, à dessein** : l'adresse des Quinconces est une domiciliation.
+  L'entreprise est une entreprise de zone desservie (`areaServed`). L'outil de test
+  des résultats enrichis signale donc `address` manquant sur le type LocalBusiness :
+  c'est attendu, ne pas « corriger » en ajoutant la domiciliation.
+- **La zone vient de la liste du pied de page** (`footer.zones` de `settings.ts`),
+  plus la Gironde. Changer une ville dans le pied de page change le balisage.
+- **Pas d'`AggregateRating`** : voir la section avis.
+- **`FAQPage`** n'est plus affiché en résultat enrichi par Google pour un site
+  d'entreprise depuis 2023 ; il est gardé parce qu'il décrit fidèlement la page et
+  qu'il est lu par les moteurs d'IA. Une seule FAQ par page.
+- Point à ajouter quand on l'aura : l'URL de la fiche Google en `sameAs` dans
+  `entreprise.ts`.
 
 ## Contraintes de contenu
 

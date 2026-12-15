@@ -4,6 +4,7 @@ import { createClient, hasType } from '../../prismicio';
 import Base from '../../layouts/Base.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import SliceZone from '../../components/SliceZone.astro';
+import { serviceSchema, siteUrl } from '../../data/entreprise';
 
 type ExpertiseDocument = PrismicDocument<
 	{
@@ -36,11 +37,17 @@ interface Props {
 
 const { document } = Astro.props;
 const title = document.data.title ?? '';
+const service = serviceSchema({
+	name: title,
+	url: new URL(Astro.url.pathname, siteUrl).href,
+	description: document.data.meta_description || undefined,
+});
 ---
 
 <Base
 	title={document.data.meta_title || `${title} — Acre Rénovation`}
 	description={document.data.meta_description || undefined}
+	jsonLd={[service]}
 >
 	<Breadcrumb items={[{ label: 'Accueil', href: '/' }, { label: title }]} />
 	<!-- `expertiseId` limite le repli de la slice « Réalisations » aux

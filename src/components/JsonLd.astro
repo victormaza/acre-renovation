@@ -1,0 +1,19 @@
+---
+// Données structurées schema.org. Rend un bloc `application/ld+json`.
+//
+// `<` est échappé : un texte venu de Prismic qui contiendrait `</script>`
+// fermerait sinon la balise et casserait la page.
+interface Props {
+	/** Un ou plusieurs objets schema.org, sans `@context` (ajouté ici). */
+	data: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { data } = Astro.props;
+const graph = Array.isArray(data) ? data : [data];
+const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(
+	/</g,
+	'\\u003c',
+);
+---
+
+<script type="application/ld+json" set:html={json} />
