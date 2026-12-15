@@ -2,12 +2,30 @@
 // Fil d'ariane des pages internes. Il relève de la structure du site, pas du
 // contenu : il est donc posé par la page, en dehors de la slice zone.
 // Le dernier segment n'est pas un lien — c'est la page courante.
+import JsonLd from './JsonLd.astro';
+import { siteUrl } from '../data/entreprise';
+
 interface Props {
 	items: { label: string; href?: string }[];
 }
 
 const { items } = Astro.props;
+
+// Même fil, balisé pour les moteurs. Le dernier segment n'a pas de lien à
+// l'écran ; dans le balisage, il prend l'URL de la page courante.
+const current = new URL(Astro.url.pathname, siteUrl).href;
+const breadcrumbSchema = {
+	'@type': 'BreadcrumbList',
+	itemListElement: items.map((item, index) => ({
+		'@type': 'ListItem',
+		position: index + 1,
+		name: item.label,
+		item: item.href ? new URL(item.href, siteUrl).href : current,
+	})),
+};
 ---
+
+<JsonLd data={breadcrumbSchema} />
 
 <nav class="container breadcrumb" aria-label="Fil d'ariane">
 	<ol class="breadcrumb__list">
