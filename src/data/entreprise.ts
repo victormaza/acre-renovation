@@ -7,11 +7,10 @@
 //
 // ⚠️ Pas d'adresse postale : le 16 place des Quinconces est une domiciliation,
 // aucun client n'y est reçu (voir « Contraintes de contenu » dans AGENTS.md).
-// L'entreprise est décrite comme une entreprise de zone desservie : `areaServed`
-// seulement. Conséquence connue : l'outil de test des résultats enrichis de
-// Google signale « address » manquant sur le type LocalBusiness. C'est un
-// avertissement sur l'éligibilité à un affichage enrichi local, pas une erreur
-// de balisage — et c'est la fiche Google, pas le site, qui porte le local.
+// D'où le type `Organization` et non `GeneralContractor` / `LocalBusiness` :
+// Google exige une adresse sur les types locaux et signalerait le balisage en
+// erreur sans elle. Le référencement local passe par la fiche Google, réglée
+// en zone desservie ; ici, la zone est décrite par `areaServed`.
 //
 // Les villes viennent de la même liste que le pied de page : le balisage ne
 // peut pas promettre une zone que la page n'affiche pas, ni l'inverse.
@@ -25,7 +24,7 @@ export const websiteId = `${siteUrl}/#site`;
 const zones = footer.zones.links.map((link) => link.label);
 
 export const entreprise = {
-	'@type': 'GeneralContractor',
+	'@type': 'Organization',
 	'@id': entrepriseId,
 	name: 'Acre Rénovation',
 	url: `${siteUrl}/`,

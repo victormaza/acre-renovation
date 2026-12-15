@@ -261,7 +261,7 @@ casserait sinon la page).
 
 | Balisage | Où | Source |
 |---|---|---|
-| `GeneralContractor` + `WebSite` | Toutes les pages, via `Base.astro` | `src/data/entreprise.ts` |
+| `Organization` + `WebSite` | Toutes les pages, via `Base.astro` | `src/data/entreprise.ts` |
 | `BreadcrumbList` | Toute page qui pose `Breadcrumb.astro` | Les mêmes `items` que le fil affiché |
 | `Service` | `/expertises/:uid` | Titre et `meta_description` du document |
 | `FAQPage` | Toute page qui affiche `Faq.astro` | Les mêmes questions et réponses, mot pour mot |
@@ -269,10 +269,11 @@ casserait sinon la page).
 - **Une seule entité, référencée par `@id`** (`https://acre-renovation.fr/#entreprise`).
   Le service et le site y renvoient au lieu de la redécrire : c'est ce qui relie
   toutes les pages à la même entreprise pour Google et les moteurs d'IA.
-- **Pas d'adresse, à dessein** : l'adresse des Quinconces est une domiciliation.
-  L'entreprise est une entreprise de zone desservie (`areaServed`). L'outil de test
-  des résultats enrichis signale donc `address` manquant sur le type LocalBusiness :
-  c'est attendu, ne pas « corriger » en ajoutant la domiciliation.
+- **Pas d'adresse, donc pas de type local** : l'adresse des Quinconces est une
+  domiciliation. Les types `LocalBusiness` (dont `GeneralContractor`) exigent une
+  adresse chez Google et seraient signalés en erreur : l'entreprise est donc une
+  `Organization` avec `areaServed`. Ne pas repasser en type local sans adresse
+  réelle où l'on reçoit des clients. Le local se joue sur la fiche Google.
 - **La zone vient de la liste du pied de page** (`footer.zones` de `settings.ts`),
   plus la Gironde. Changer une ville dans le pied de page change le balisage.
 - **Pas d'`AggregateRating`** : voir la section avis.
