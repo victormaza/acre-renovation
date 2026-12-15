@@ -12,7 +12,7 @@ export default defineConfig({
 	trailingSlash: 'never',
 
 	// Les pages en noindex (404, confirmation de devis) restent hors du sitemap.
-	integrations: [sitemap({ filter: (page) => !/\/(404|devis\/merci)$/.test(page) })],
+	integrations: [sitemap({ filter: (page) => !/\/(404|devis\/merci|lp\/.*)$/.test(page) })],
 
 	// Le site reste statique : `output` vaut toujours 'static' et toutes les
 	// pages sont prérendues. L'adapter n'est là que pour la seule route qui
