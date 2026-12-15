@@ -68,11 +68,15 @@ const items = documents.map((document) => ({
 }));
 
 const title = page?.data.title || 'Nos réalisations';
+
+// Repli tant que le single `page_realisations` n'a pas de meta description.
+const defaultDescription =
+	"Rénovations, extensions et surélévations réalisées par Acre Rénovation à Bordeaux, sur le Bassin d'Arcachon et en Gironde : photos de nos chantiers.";
 ---
 
 <Base
 	title={page?.data.meta_title || `${title} — Acre Rénovation`}
-	description={page?.data.meta_description || undefined}
+	description={page?.data.meta_description || defaultDescription}
 >
 	<Breadcrumb items={[{ label: 'Accueil', href: '/' }, { label: 'Réalisations' }]} />
 

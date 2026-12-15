@@ -81,6 +81,15 @@ Build command : `npm run build`
 Deploy command : `npx wrangler deploy`
 Builds sur branches non-production : activés (donne les previews de PR)
 
+⚠️ **Constaté le 15 décembre 2026 : une branche non-production part en production.**
+Les branches `landing-renovation-globale` et `seo-donnees-structurees` sont devenues
+la version active d'`acre-renovation.fr` dès leur envoi sur GitHub (onglet
+Deployments, « Active deployment »). Le réglage « Non-production branch deploy
+command » devrait valoir `npx wrangler versions upload` (aperçu sans mise en
+production) ; il n'est visible qu'avec un accès complet au compte Cloudflare.
+**Tant qu'il n'est pas corrigé, ne pousser aucune branche qui ne doive pas être en
+ligne.**
+
 **Le site n'est plus purement statique depuis l'ouverture du formulaire de devis.**
 `src/pages/api/devis.ts` est la seule route rendue à la demande (`prerender = false`) ;
 toutes les pages restent prérendues et servies en assets. D'où `@astrojs/cloudflare`

@@ -27,7 +27,7 @@ const { id, eyebrow, title, featured, items } = Astro.props;
 	<SectionHead eyebrow={eyebrow} title={title} />
 
 	<a class="featured" id={featured.id} href={featured.href}>
-		<Photo {...featured.image} ratio="4 / 3" />
+		<Photo {...featured.image} alt={featured.image.alt || featured.title} ratio="4 / 3" />
 		<div class="featured__body">
 			<p class="featured__index">{featured.index}</p>
 			<h3 class="featured__title">{featured.title}</h3>
@@ -43,7 +43,7 @@ const { id, eyebrow, title, featured, items } = Astro.props;
 			items.map((item) => (
 				<li>
 					<a class="card" id={item.id} href={item.href}>
-						<Photo {...item.image} ratio="4 / 3" />
+						<Photo {...item.image} alt={item.image.alt || item.title} ratio="4 / 3" />
 						<div class="card__body">
 							<p class="card__index">{item.index}</p>
 							<h3 class="card__title">{item.title}</h3>

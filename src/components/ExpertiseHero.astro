@@ -49,6 +49,7 @@ const isAmple = scale === 'ample';
 		<div class="hero__media">
 			<Photo
 				{...image}
+				alt={image.alt || title}
 				ratio={isAmple ? '5 / 4' : '4 / 3'}
 				radius="var(--radius-md)"
 				loading="eager"

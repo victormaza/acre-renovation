@@ -4,7 +4,9 @@
 // `field` reçoit un champ Image de Prismic : le srcset responsive et la
 // conversion WebP/AVIF sont délégués au CDN via les paramètres imgix. À défaut,
 // `src` permet une image statique, et sans rien on affiche le placeholder du
-// prototype. Il n'existe pas d'intégration Prismic officielle pour Astro, d'où
+// prototype. Le texte alternatif saisi dans Prismic prime ; à défaut, `alt`
+// sert de repli, que chaque composant dérive de son contenu (titre, ville).
+// Il n'existe pas d'intégration Prismic officielle pour Astro, d'où
 // ces quelques lignes plutôt qu'un <PrismicImage>.
 import { asImageWidthSrcSet, isFilled } from '@prismicio/client';
 import type { ImageFieldImage } from '@prismicio/client';
@@ -46,7 +48,7 @@ const prismicImage =
 				src={prismicImage.src}
 				srcset={prismicImage.srcset}
 				sizes={sizes}
-				alt={field?.alt ?? ''}
+				alt={field?.alt || alt}
 				loading={loading}
 				decoding="async"
 			/>

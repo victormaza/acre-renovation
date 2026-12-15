@@ -42,19 +42,25 @@ const fullSize = (field?: ImageFieldImage | null) =>
 const cards = items.map((item) => {
 	// La légende de repli d'une photo, quand elle n'en porte pas la sienne.
 	const caption = [item.city, item.meta].filter(Boolean).join(' — ');
+	// Texte alternatif de repli, tant que la photo n'en a pas dans Prismic :
+	// le titre du chantier et sa ville, sauf si le titre la cite déjà.
+	const altFallback =
+		item.city && !item.title.toLowerCase().includes(item.city.toLowerCase())
+			? `${item.title} à ${item.city}`
+			: item.title;
 
 	const photos = [
 		{
 			image: fullSize(item.image.field),
 			// Une image statique (prototype, placeholder) n'a pas de champ Prismic.
 			fallback: item.image.src,
-			alt: item.image.field?.alt ?? item.image.alt ?? '',
+			alt: item.image.field?.alt || item.image.alt || altFallback,
 			caption,
 		},
 		...(item.gallery ?? []).map((photo) => ({
 			image: fullSize(photo.field),
 			fallback: undefined,
-			alt: photo.field?.alt ?? '',
+			alt: photo.field?.alt || photo.caption || altFallback,
 			caption: photo.caption || caption,
 		})),
 	]
@@ -68,7 +74,7 @@ const cards = items.map((item) => {
 		// que d'ouvrir une visionneuse vide.
 		.filter((photo) => photo.href);
 
-	return { ...item, photos };
+	return { ...item, image: { ...item.image, alt: item.image.alt || altFallback }, photos };
 });
 ---
 
