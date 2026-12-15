@@ -253,6 +253,35 @@ devis).
 - ⚠️ Pot de miel et délai minimal répondent aussi 200 : un robot qui exécute le
   JS déclencherait `devis_envoye`. Même limite qu'avant avec `/devis/merci`.
 
+## Landing page Ads « Rénovation globale »
+
+`/lp/renovation-globale`, ajoutée en décembre 2026 pour le groupe d'annonces
+Google Ads « Rénovation globale clé en main ». **Page orpheline** : `noindex`,
+exclue du sitemap (`astro.config.mjs`), absente du menu, aucun lien interne n'y
+mène. La page SEO reste `/expertises/renovation-globale` ; celle-ci peut être
+modifiée et testée librement.
+
+```
+src/pages/lp/renovation-globale.astro   ← la page, en dur (pas de Prismic)
+src/components/LpForm.astro             ← formulaire en 4 étapes
+src/data/lp-renovation.ts               ← choix du formulaire, référentiel serveur
+public/lp/                              ← photos de la page
+```
+
+- **Gabarit `bare`** : ni menu ni pied de page du site. En-tête réduit (logo,
+  téléphone, bouton devis), barre collante Appeler / Devis sur mobile.
+- **Le formulaire poste vers `/api/devis`**, avec `source=lp-renovation-globale`.
+  La route l'aiguille vers ses propres listes (`lpScopes`, `lpSituations`,
+  `lpBudgets`), découpe « prénom et nom », et marque l'email « Annonce Google ».
+  Pas de case de consentement sur cette page : la demande de devis relève des
+  mesures précontractuelles, une mention d'information est affichée.
+- **Suivi** : mêmes événements que `/devis` (`devis_etape_1` à `4`, puis
+  `devis_envoye`), la page d'origine suffit à les distinguer dans GA4. Le
+  remerciement s'affiche en place, sans passer par `/devis/merci`.
+- ⚠️ **Les blocs `.todo` (cadre pointillé) attendent du contenu du client** :
+  photos avant, détails des 3 études de cas, fourchette de prix au m², parcours
+  des associés. Ne pas envoyer de trafic Ads sur la page tant qu'il en reste.
+
 ## Contraintes de contenu
 
 Faits métier validés par le gérant. Ils s'imposent à tout texte rédigé : pages

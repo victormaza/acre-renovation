@@ -10,6 +10,7 @@ import {
 	surfaces,
 	timings,
 } from '../../data/devis';
+import { LP_SOURCE, lpBudgets, lpScopes, lpSituations } from '../../data/lp-renovation';
 
 // Seule route du site rendue à la demande. Tout le reste est prérendu : c'est
 // la raison d'être de l'adapter Cloudflare dans `astro.config.mjs`.
@@ -61,11 +62,18 @@ interface Lead {
 	email: string;
 	phone: string;
 	description: string;
+	/** Renseignés seulement par la landing page Ads. */
+	origin?: string;
+	scope?: string;
+	situation?: string;
 }
 
 function buildEmail(lead: Lead) {
 	const rows: [string, string][] = [
+		['Origine', lead.origin ?? ''],
 		['Projet', lead.projectType],
+		['Ampleur', lead.scope ?? ''],
+		['Situation', lead.situation ?? ''],
 		['Type de bien', lead.propertyType],
 		['Surface', lead.surface],
 		['Localisation', lead.location + (lead.location && !isInZone(lead.location) ? ' (hors zone habituelle)' : '')],
@@ -96,7 +104,7 @@ ${lead.description ? `<p style="margin:20px 0 6px;color:#7a7162">Description</p>
 </div>`;
 
 	const who = [lead.firstName, lead.lastName].filter(Boolean).join(' ');
-	const subject = [lead.projectType || 'Demande de devis', lead.location, who]
+	const subject = [lead.origin ? 'Annonce Google' : '', lead.projectType || 'Demande de devis', lead.location, who]
 		.filter(Boolean)
 		.join(' · ');
 
@@ -141,19 +149,42 @@ export const POST: APIRoute = async ({ request }) => {
 		return reply(200);
 	}
 
-	const lead: Lead = {
-		projectType: pickFrom(projectTypes, data.projectType),
-		propertyType: pickFrom(propertyTypes, data.propertyType),
-		surface: pickFrom(surfaces, data.surface),
-		location: clamp(data.location, 120),
-		budget: pickFrom(budgets, data.budget),
-		timing: pickFrom(timings, data.timing),
-		firstName: clamp(data.firstName, 80),
-		lastName: clamp(data.lastName, 80),
-		email: clamp(data.email, 160),
-		phone: clamp(data.phone, 40),
-		description: clamp(data.description, 4000),
-	};
+	// La landing page Ads a son propre formulaire, ses propres listes, et un
+	// seul champ « prénom et nom » : on la ramène ici au format commun.
+	const fromLanding = data.source === LP_SOURCE;
+	const [lpFirst = '', ...lpLast] = clamp(data.fullName, 160).split(/\s+/);
+	const lpScope = lpScopes.find((scope) => scope.label === pickFrom(lpScopes, data.scope));
+
+	const lead: Lead = fromLanding
+		? {
+				origin: 'Landing page Google Ads (rénovation globale)',
+				projectType: 'Rénovation globale',
+				scope: lpScope?.label ?? '',
+				situation: pickFrom(lpSituations, data.situation),
+				propertyType: lpScope?.bien ?? '',
+				surface: '',
+				location: clamp(data.location, 120),
+				budget: pickFrom(lpBudgets, data.budget),
+				timing: '',
+				firstName: lpFirst,
+				lastName: lpLast.join(' ').slice(0, 80),
+				email: clamp(data.email, 160),
+				phone: clamp(data.phone, 40),
+				description: clamp(data.description, 4000),
+			}
+		: {
+				projectType: pickFrom(projectTypes, data.projectType),
+				propertyType: pickFrom(propertyTypes, data.propertyType),
+				surface: pickFrom(surfaces, data.surface),
+				location: clamp(data.location, 120),
+				budget: pickFrom(budgets, data.budget),
+				timing: pickFrom(timings, data.timing),
+				firstName: clamp(data.firstName, 80),
+				lastName: clamp(data.lastName, 80),
+				email: clamp(data.email, 160),
+				phone: clamp(data.phone, 40),
+				description: clamp(data.description, 4000),
+			};
 
 	// Mêmes règles que le navigateur : prénom, un moyen de contact valide, et le
 	// consentement. Volontairement peu exigeant — chaque champ obligatoire de
@@ -163,7 +194,10 @@ export const POST: APIRoute = async ({ request }) => {
 	if (!lead.firstName || !hasContact) {
 		return reply(400, 'Indiquez votre prénom et au moins un email ou un téléphone valide.');
 	}
-	if (!clamp(data.consent, 10)) {
+	// La landing page n'a pas de case à cocher : la demande de devis repose sur
+	// des mesures précontractuelles, pas sur le consentement, et une mention
+	// d'information est affichée sous le bouton d'envoi.
+	if (!fromLanding && !clamp(data.consent, 10)) {
 		return reply(400, 'Le consentement est nécessaire pour traiter votre demande.');
 	}
 
