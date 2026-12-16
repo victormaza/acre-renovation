@@ -100,8 +100,10 @@ export const footer = {
 	},
 	copyright: '© 2026 Acre Rénovation — Tous droits réservés',
 	legal: [
-		{ label: 'Mentions légales', href: '#' },
-		{ label: 'Politique de confidentialité', href: '#' },
+		// Documents `page` visés par UID, comme « Entreprise » dans le menu :
+		// le lien s'active tout seul quand la page est publiée dans Prismic.
+		{ label: 'Mentions légales', href: '#', page: 'mentions-legales' },
+		{ label: 'Politique de confidentialité', href: '#', page: 'politique-de-confidentialite' },
 		// Rouvre le panneau du bandeau cookies (ancre gérée par tarteaucitron) :
 		// retirer son consentement doit rester aussi simple que le donner.
 		{ label: 'Gestion des cookies', href: '#tarteaucitron' },

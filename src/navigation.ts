@@ -100,11 +100,13 @@ export async function getNav(): Promise<NavItem[]> {
 }
 
 export async function getFooter() {
-	const expertises = await getExpertises();
-	const { expertisesColumnTitle, columns, ...rest } = footer;
+	const [expertises, pages] = await Promise.all([getExpertises(), getPages()]);
+	const { expertisesColumnTitle, columns, legal, ...rest } = footer;
 
 	return {
 		...rest,
+		// Mentions légales et confidentialité : actives dès leur publication.
+		legal: resolvePages(legal, pages).map(({ label, href }) => ({ label, href: href ?? '#' })),
 		// La colonne « Expertises » disparaît tant qu'aucune n'est publiée,
 		// plutôt que de laisser un titre suivi du vide.
 		columns: [
@@ -114,6 +116,14 @@ export async function getFooter() {
 			...columns,
 		],
 	};
+}
+
+/**
+ * L'URL d'un document `page` publié, ou `fallback` tant qu'il ne l'est pas.
+ * Sert aux pages hors gabarit (tunnel de devis) qui citent une page simple.
+ */
+export async function getPageHref(uid: string, fallback: string): Promise<string> {
+	return (await getPages()).get(uid) ?? fallback;
 }
 
 export { devisCta, phoneCta };

@@ -582,8 +582,11 @@ C'est ce qui a servi à câbler « Entreprise » : la page a d'abord été publi
 sous un UID provisoire, et le menu s'aligne tout seul dès que l'UID définitif
 est publié — sans retoucher au code.
 
-Les liens encore inertes (zones d'intervention, mentions légales) gardent `#`
-tant que leur page n'existe pas. ⚠️ Le pied de page, lui, n'est pas encore
+Les liens des zones d'intervention gardent `#` tant que leur page n'existe pas.
+**Mentions légales et politique de confidentialité** passent par `resolvePages()`
+depuis décembre 2026 : documents `page` d'UID `mentions-legales` et
+`politique-de-confidentialite`, actifs dès leur publication (pied de page et case
+de consentement du devis, via `getPageHref()`). ⚠️ Le pied de page, lui, n'est pas encore
 passé par `resolvePages()` : sa colonne « Entreprise » cite toujours l'ancre
 `/#entreprise` sous le libellé « Notre méthode ».
 
