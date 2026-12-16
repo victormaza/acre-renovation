@@ -2,11 +2,12 @@
 import Base from '../layouts/Base.astro';
 import FunnelHeader from '../components/FunnelHeader.astro';
 import DevisForm from '../components/DevisForm.astro';
-import { getPageHref } from '../navigation';
+import { footer } from '../data/settings';
 
-// La politique de confidentialité est un document `page` : son URL vient de
-// Prismic, comme dans le pied de page, et reste `#` tant qu'elle n'est pas publiée.
-const privacyHref = await getPageHref('politique-de-confidentialite', '#');
+// La politique de confidentialité vit dans les liens légaux du pied de page :
+// on la reprend là plutôt que de dupliquer une URL qui bougera.
+const privacyHref =
+	footer.legal.find((link) => link.label.startsWith('Politique'))?.href ?? '/politique-de-confidentialite';
 ---
 
 <Base

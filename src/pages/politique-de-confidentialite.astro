@@ -1,0 +1,58 @@
+---
+// Politique de confidentialité (RGPD). Écrite dans le code, comme les mentions
+// légales. ⚠️ À tenir d'accord avec le site : champs de DevisForm.astro,
+// prestataires (Brevo, Cloudflare, Google via le bandeau tarteaucitron).
+// Accès aux demandes (les deux dirigeants, par e-mail, aucun autre outil),
+// adresse de contact et conservation de 3 ans confirmés par le gérant.
+import TextPage from '../layouts/TextPage.astro';
+
+const html = `
+<p>Dernière mise à jour&nbsp;: décembre 2026.</p>
+
+<h2>Responsable du traitement</h2>
+<p>ACRE, SAS au capital de 15&nbsp;000&nbsp;€, nom commercial Acre Rénovation, 16 place des Quinconces, 33000 Bordeaux, RCS Bordeaux 842 787 343. Contact&nbsp;: <a href="mailto:contact@acre-sas.fr">contact@acre-sas.fr</a>.</p>
+
+<h2>Données collectées par le formulaire de devis</h2>
+<p>Lorsque vous demandez un devis, nous recueillons&nbsp;:</p>
+<ul>
+	<li>votre prénom, votre nom, votre adresse e-mail et votre numéro de téléphone&nbsp;;</li>
+	<li>la ville ou le code postal du bien&nbsp;;</li>
+	<li>la description de votre projet&nbsp;: type de travaux, type de bien, surface, budget envisagé, échéance et message libre.</li>
+</ul>
+<p>Seuls le prénom et un moyen de contact (e-mail ou téléphone) sont obligatoires.</p>
+
+<h2>Pourquoi nous les utilisons</h2>
+<p>Ces données servent uniquement à étudier votre projet, vous recontacter et établir un devis. Ce traitement repose sur les mesures précontractuelles prises à votre demande. Elles ne sont ni vendues, ni louées, ni utilisées pour de la prospection.</p>
+
+<h2>Qui y a accès</h2>
+<p>Votre demande est transmise par e-mail aux deux dirigeants d’ACRE, qui sont les seuls à la consulter. Elle n’est pas enregistrée dans un autre outil.</p>
+<p>Pour fonctionner, le site fait appel à des prestataires qui traitent certaines données pour notre compte&nbsp;:</p>
+<ul>
+	<li><strong>Brevo (Sendinblue SAS), France</strong>&nbsp;: envoi de l’e-mail contenant votre demande&nbsp;;</li>
+	<li><strong>Cloudflare, Inc., États-Unis</strong>&nbsp;: hébergement du site&nbsp;;</li>
+	<li><strong>Google Ireland Limited, Irlande</strong>&nbsp;: mesure d’audience et publicité (Google Analytics, Google Ads), uniquement avec votre accord.</li>
+</ul>
+<p>Les transferts de données vers les États-Unis sont encadrés par le Data Privacy Framework ou par les clauses contractuelles types de la Commission européenne.</p>
+
+<h2>Durée de conservation</h2>
+<ul>
+	<li>Demande restée sans suite&nbsp;: 3 ans après notre dernier échange, puis suppression.</li>
+	<li>Demande devenue un chantier&nbsp;: le temps de la relation commerciale, puis selon les durées légales applicables (10 ans pour les pièces comptables).</li>
+</ul>
+
+<h2>Cookies et mesure d’audience</h2>
+<p>À votre arrivée sur le site, un bandeau vous permet d’accepter ou de refuser les cookies de mesure d’audience et de publicité. Tant que vous n’avez pas fait de choix, aucun de ces cookies n’est déposé. Vous pouvez modifier votre choix à tout moment via le lien «&nbsp;Gestion des cookies&nbsp;» en bas de page.</p>
+
+<h2>Vos droits</h2>
+<p>Vous disposez d’un droit d’accès, de rectification, d’effacement, d’opposition, de limitation et de portabilité de vos données. Pour les exercer, écrivez à <a href="mailto:contact@acre-sas.fr">contact@acre-sas.fr</a>. Nous répondons dans un délai d’un mois.</p>
+<p>Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (<a href="https://www.cnil.fr" rel="noopener">www.cnil.fr</a>).</p>
+`;
+---
+
+<TextPage
+	metaTitle="Politique de confidentialité — Acre Rénovation"
+	metaDescription="Comment Acre Rénovation traite les données de votre demande de devis, combien de temps elles sont conservées et comment exercer vos droits."
+	breadcrumb={[{ label: 'Accueil', href: '/' }, { label: 'Politique de confidentialité' }]}
+	title="Politique de confidentialité"
+	html={html}
+/>

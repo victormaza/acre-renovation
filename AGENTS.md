@@ -583,10 +583,13 @@ sous un UID provisoire, et le menu s'aligne tout seul dès que l'UID définitif
 est publié — sans retoucher au code.
 
 Les liens des zones d'intervention gardent `#` tant que leur page n'existe pas.
-**Mentions légales et politique de confidentialité** passent par `resolvePages()`
-depuis décembre 2026 : documents `page` d'UID `mentions-legales` et
-`politique-de-confidentialite`, actifs dès leur publication (pied de page et case
-de consentement du devis, via `getPageHref()`). ⚠️ Le pied de page, lui, n'est pas encore
+**Mentions légales et politique de confidentialité** sont écrites dans le code
+depuis décembre 2026 (`src/pages/mentions-legales.astro`,
+`src/pages/politique-de-confidentialite.astro`, gabarit `TextPage`), pas dans
+Prismic : textes juridiques stables. ⚠️ La politique de confidentialité décrit les
+champs du devis et les prestataires (Brevo, Cloudflare, Google) : la reprendre si
+l'un d'eux change. Ne pas créer de document `page` avec ces UID : la route
+statique l'emporte, il resterait invisible. ⚠️ Le pied de page, lui, n'est pas encore
 passé par `resolvePages()` : sa colonne « Entreprise » cite toujours l'ancre
 `/#entreprise` sous le libellé « Notre méthode ».
 
